@@ -1,26 +1,22 @@
-import { useEffect, useState } from "react";
-import { updateMyNote } from "../api/notesApi";
-export default function CreateNote({
-  noteId,
-  setIsUpdate,
-  setNotes,
-  currentTitle,
-  currentContent,
-}) {
-  const [title, setTitle] = useState(currentTitle);
-  const [content, setContent] = useState(currentContent);
+import React, { useState } from "react";
+import { createMyNote } from "../api/notesApi";
+import type { CreateNoteProps } from "../types/noteTypes";
 
-  const updateNote = async (e) => {
+export default function CreateNote({ setIsNew, setNotes }: CreateNoteProps) {
+  const [title, setTitle] = useState<string>("");
+  const [content, setContent] = useState<string>("");
+
+  const createNote = async (
+    e: React.FormEvent<HTMLFormElement>,
+  ): Promise<void> => {
     e.preventDefault();
     try {
-      const response = await updateMyNote({ title, content }, noteId);
+      const response = await createMyNote({ title, content });
       console.log(response);
-      const updatedNote = response.data.data.data;
-      if (response.status === 200) {
-        setNotes((notes) =>
-          notes.map((note) => (note._id === noteId ? updatedNote : note)),
-        );
-        setIsUpdate(false);
+      const newNote = response.data.data.data;
+      if (response.status === 201) {
+        setNotes((notes) => [newNote, ...notes]);
+        setIsNew(false);
       }
     } catch (error) {
       console.log(error);
@@ -33,12 +29,15 @@ export default function CreateNote({
         {/* Heading */}
         <div className="mb-8 text-center">
           <h1 className="text-3xl md:text-4xl font-bold text-gray-800">
-            Update Your Note
+            Create New Note
           </h1>
+          <p className="text-gray-500 mt-2">
+            Write down your thoughts and ideas.
+          </p>
         </div>
 
         {/* Form */}
-        <form className="space-y-6" onSubmit={updateNote}>
+        <form className="space-y-6" onSubmit={createNote}>
           {/* Title Input */}
           <div>
             <label
@@ -52,6 +51,7 @@ export default function CreateNote({
               onChange={(e) => setTitle(e.target.value)}
               type="text"
               id="title"
+              placeholder="Enter note title"
               className="w-full px-4 py-3 border border-gray-300 rounded-xl outline-none focus:ring-4 focus:ring-blue-100 focus:border-blue-500 transition"
             />
           </div>
@@ -68,7 +68,8 @@ export default function CreateNote({
               value={content}
               onChange={(e) => setContent(e.target.value)}
               id="content"
-              rows="8"
+              rows={8}
+              placeholder="Write your note content here..."
               className="w-full px-4 py-3 border border-gray-300 rounded-xl outline-none resize-none focus:ring-4 focus:ring-blue-100 focus:border-blue-500 transition"
             />
           </div>
@@ -78,7 +79,7 @@ export default function CreateNote({
             type="submit"
             className="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 rounded-xl shadow-lg hover:shadow-xl transition duration-300"
           >
-            Update Note
+            Add Note
           </button>
         </form>
       </div>

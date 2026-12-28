@@ -1,18 +1,18 @@
-import { useState } from "react";
+import axios from "axios";
+import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { signUp } from "../../api/authApi";
-export default function SignUpForm() {
-  // console.log(import.meta.env.VITE_API_URL);
-  // console.log("Hello");
-  const navigate = useNavigate();
-  const [fullname, setFullname] = useState("");
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [confirmPassword, setConfirmPassword] = useState("");
-  const [error, setError] = useState("");
-  const [loading, setLoading] = useState(false);
 
-  const handleSubmit = async (event) => {
+export default function SignUpForm() {
+  const navigate = useNavigate();
+  const [fullname, setFullname] = useState<string>("");
+  const [email, setEmail] = useState<string>("");
+  const [password, setPassword] = useState<string>("");
+  const [confirmPassword, setConfirmPassword] = useState<string>("");
+  const [error, setError] = useState<string>("");
+  const [loading, setLoading] = useState<boolean>(false);
+
+  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setError("");
     setLoading(true);
@@ -28,12 +28,14 @@ export default function SignUpForm() {
       if (response.status === 201) {
         navigate("/login");
       }
-    } catch (error) {
-      const errorMessage =
-        error.response?.data?.message ||
-        error.message ||
-        "An error occurred during signup. Please try again.";
-      setError(errorMessage);
+    } catch (error: unknown) {
+      if (axios.isAxiosError(error)) {
+        setError(
+          error.response?.data?.message ||
+            error.message ||
+            "An error occurred during signup. Please try again.",
+        );
+      }
       console.error("signup error", error);
     } finally {
       setLoading(false);

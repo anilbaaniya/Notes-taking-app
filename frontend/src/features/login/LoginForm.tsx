@@ -1,15 +1,16 @@
-import { useState } from "react";
+import React, { useState } from "react";
 import { NavLink, useNavigate } from "react-router-dom";
 import { login } from "../../api/authApi";
+import axios from "axios";
 
 export default function LoginForm() {
   const navigate = useNavigate();
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [error, setError] = useState("");
-  const [loading, setLoading] = useState(false);
+  const [email, setEmail] = useState<string>("");
+  const [password, setPassword] = useState<string>("");
+  const [error, setError] = useState<string>("");
+  const [loading, setLoading] = useState<boolean>(false);
 
-  const handleLogin = async (e) => {
+  const handleLogin = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setError("");
     setLoading(true);
@@ -20,12 +21,14 @@ export default function LoginForm() {
         navigate("/my-notes");
       }
     } catch (error) {
-      const errorMessage =
-        error.response?.data?.message ||
-        error.message ||
-        "An error occurred during login. Please try again.";
-      setError(errorMessage);
-      console.error("login error", error);
+      if (axios.isAxiosError(error)) {
+        setError(
+          error.response?.data?.message ||
+            error.message ||
+            "An error occurred during login. Please try again.",
+        );
+      }
+      // console.error("login error", error);
     } finally {
       setLoading(false);
     }

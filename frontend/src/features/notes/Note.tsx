@@ -1,18 +1,22 @@
 import { useState } from "react";
 import { deleteMyNote } from "../../api/notesApi";
 import UpdateNote from "../../pages/UpdateNote";
+import type { NoteProps } from "../../types/noteTypes";
+import axios from "axios";
 
-export default function Note({ note, setNotes }) {
+export default function Note({ note, setNotes }: NoteProps) {
   const [isUpdate, setIsUpdate] = useState(false);
-  const handleDelete = async () => {
+  const handleDelete = async (): Promise<void> => {
     try {
       const response = await deleteMyNote(note._id);
       if (response.status === 204) {
         console.log("Deleted");
         setNotes((notes) => notes.filter((el) => el._id !== note._id));
       }
-    } catch (error) {
-      console.log(error.message);
+    } catch (error: unknown) {
+      if (axios.isAxiosError(error)) {
+        console.log(error.message);
+      }
     }
   };
   return (
@@ -31,7 +35,7 @@ export default function Note({ note, setNotes }) {
       </p>
 
       {/* Date */}
-      <p className="text-xs text-gray-400 mt-4">{note.date}</p>
+      {/* <p className="text-xs text-gray-400 mt-4">{note.date}</p> */}
 
       {/* Action Buttons */}
       <div className="flex gap-3 mt-6">

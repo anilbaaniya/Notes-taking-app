@@ -3,16 +3,19 @@ import { getMyNotes } from "../api/notesApi";
 import Note from "../features/notes/Note";
 import NoteNavBar from "../features/notes/NoteNavBar";
 import CreateNote from "./CreateNote";
+import type { NoteData } from "../types/noteTypes";
 
 export default function Notes() {
-  const [notes, setNotes] = useState([]);
-  const [isNew, setIsNew] = useState(false);
+  const [notes, setNotes] = useState<NoteData[]>([]);
+  const [isNew, setIsNew] = useState<boolean>(false);
+  // console.log(notes);
 
   useEffect(() => {
-    const getNotes = async () => {
+    const getNotes = async (): Promise<void> => {
       try {
         const response = await getMyNotes();
         setNotes(response.data.data.data);
+        console.log(response.data.data.data);
       } catch (error) {
         console.error("Error fetching notes:", error);
       }
